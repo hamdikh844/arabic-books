@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { rateLimit } from 'express-rate-limit';
+import * as controller from '../controllers/chat.controller.js';
+import { requireAuth } from '../middleware/auth.middleware.js';
+import { chatRules, validate } from '../validators/index.js';
+const router = Router();
+const chatLimiter = rateLimit({ windowMs: 60_000, limit: 15, standardHeaders: 'draft-8', legacyHeaders: false, message: { success: false, message: 'Too many chat requests. Please wait a moment.' } });
+router.post('/', chatLimiter, chatRules, validate, controller.send);
+router.get('/history', controller.history);
+router.delete('/history/:id', controller.clear);
+export default router;

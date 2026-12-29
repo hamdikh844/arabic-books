@@ -1,0 +1,16 @@
+import { Router } from 'express';
+import { body, param } from 'express-validator';
+import * as controller from '../controllers/admin.controller.js';
+import { requireAuth } from '../middleware/auth.middleware.js';
+import { requireAdmin } from '../middleware/admin.middleware.js';
+import { pdfUpload } from '../middleware/upload.middleware.js';
+import { validate } from '../validators/index.js';
+const router = Router();
+router.use(requireAuth, requireAdmin);
+router.get('/statistics', controller.statistics);
+router.get('/users', controller.users);
+router.put('/users/:id/role', [param('id').isMongoId(), body('role').isIn(['user', 'admin'])], validate, controller.setRole);
+router.post('/knowledge/upload', pdfUpload.single('pdf'), [body('bookId').isMongoId()], validate, controller.uploadKnowledge);
+router.get('/knowledge', controller.knowledge);
+router.delete('/knowledge/:id', [param('id').isMongoId()], validate, controller.deleteKnowledge);
+export default router;

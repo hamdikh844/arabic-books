@@ -1,0 +1,46 @@
+<div class="site-shell">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" routerLink="/" aria-label="عبد الحفيظ، الصفحة الرئيسية" (click)="closeMenu()">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 42" fill="none"><path d="M24 9C17 3 9 4 4 7v25c7-3 14-2 20 4V9Z"/><path d="M24 9c7-6 15-5 20-2v25c-7-3-14-2-20 4V9Z"/><path d="M9 13c4-2 8-1 11 1M9 19c4-2 8-1 11 1m19-7c-4-2-8-1-11 1m11 5c-4-2-8-1-11 1"/></svg></span>
+        <span class="brand-copy"><strong>عبد الحفيظ</strong><small>منصة الكاتب العربي</small></span>
+      </a>
+
+      <button class="menu-toggle" type="button" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen()" aria-controls="primary-navigation" aria-label="فتح قائمة التنقل"><span></span><span></span><span></span></button>
+
+      <nav id="primary-navigation" class="primary-navigation" [class.is-open]="menuOpen()" aria-label="التنقل الرئيسي">
+        <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()"><span class="nav-glyph" aria-hidden="true">⌂</span> الرئيسية</a>
+        <a routerLink="/chat" routerLinkActive="is-active" (click)="closeMenu()"><span class="nav-glyph" aria-hidden="true">✧</span> المحادثة الذكية</a>
+        <a routerLink="/books" routerLinkActive="is-active" (click)="closeMenu()"><span class="nav-glyph" aria-hidden="true">▤</span> الكتب</a>
+        <a routerLink="/about" routerLinkActive="is-active" (click)="closeMenu()">عن الكاتب</a>
+        @if (!auth.currentUser()) {
+          <a routerLink="/login" routerLinkActive="is-active" (click)="closeMenu()"><span class="nav-glyph" aria-hidden="true">↪</span> تسجيل الدخول</a>
+          <a routerLink="/register" routerLinkActive="is-active" (click)="closeMenu()"><span class="nav-glyph" aria-hidden="true">＋</span> إنشاء حساب</a>
+        }
+        @if (auth.currentUser()) { <a routerLink="/profile" routerLinkActive="is-active" (click)="closeMenu()"><span class="nav-glyph" aria-hidden="true">♙</span> الملف الشخصي</a> }
+        @if (auth.currentUser()?.role === 'admin') { <a routerLink="/admin" routerLinkActive="is-active" (click)="closeMenu()"><span class="nav-glyph" aria-hidden="true">⚙</span> الإدارة</a> }
+      </nav>
+
+      <form class="header-search" (submit)="$event.preventDefault(); searchBooks()"><input #searchInput type="search" name="search" [(ngModel)]="searchQuery" placeholder="ابحث عن كتاب أو موضوع..." aria-label="ابحث عن كتاب أو موضوع"/><button type="submit" aria-label="بحث"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button></form>
+      <label class="language-control" for="site-language"><span aria-hidden="true">文</span><select id="site-language" [value]="language" (change)="changeLanguage($event)" aria-label="اختر لغة الموقع"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option></select></label>
+      @if (auth.currentUser()) { <div class="notification-control"><button class="notification-trigger" type="button" (click)="toggleNotifications()" [attr.aria-expanded]="notificationsOpen()" aria-label="الإشعارات"><span aria-hidden="true">🔔</span>@if (notifications.unreadCount()) { <i>{{ notifications.unreadCount() > 9 ? '9+' : notifications.unreadCount() }}</i> }</button>
+        @if (notificationsOpen()) { <section class="notification-panel" aria-label="الإشعارات"><header><div><strong>الإشعارات</strong><small>{{ notifications.unreadCount() }} غير مقروء</small></div>@if (notifications.unreadCount()) { <button type="button" class="notification-read-all" (click)="notifications.markAllRead().subscribe()">تحديد الكل كمقروء</button> }</header>
+          @if (notifications.items().length) { <div class="notification-list">@for (item of notifications.items(); track item._id) { <button type="button" class="notification-item" [class.unread]="!item.readAt" (click)="openNotification(item._id, item.link)"><span class="notification-icon">{{ item.type === 'book_published' ? '▤' : '✉' }}</span><span class="notification-copy"><strong>{{ item.title }}</strong><span>{{ item.message }}</span><time>{{ item.createdAt | date:'short' }}</time></span>@if (!item.readAt) { <i class="notification-unread-dot" aria-label="غير مقروء"></i> }</button> }</div> }
+          @else { <p class="notification-empty">لا توجد إشعارات حتى الآن.</p> }
+        </section> }</div> }
+      <div class="header-account">@if (auth.currentUser(); as user) { @if (user.role === 'admin') { <a class="login-link" routerLink="/admin">لوحة الإدارة</a> } <a class="register-link" routerLink="/profile">@if (user.profileImage) { <img class="account-avatar" [src]="profileImageUrl(user.profileImage)" alt="" /> } {{ user.name }}</a> } @else { <a class="login-link" routerLink="/login">تسجيل الدخول</a><a class="register-link" routerLink="/register">إنشاء حساب</a> }</div>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-content"><router-outlet /></main>
+
+  <footer class="site-footer"><div class="footer-inner">
+    <a class="brand footer-brand" routerLink="/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 42" fill="none"><path d="M24 9C17 3 9 4 4 7v25c7-3 14-2 20 4V9Z"/><path d="M24 9c7-6 15-5 20-2v25c-7-3-14-2-20 4V9Z"/><path d="M9 13c4-2 8-1 11 1M9 19c4-2 8-1 11 1m19-7c-4-2-8-1-11 1m11 5c-4-2-8-1-11 1"/></svg></span><span class="brand-copy"><strong>عبد الحفيظ</strong><small>منصة الكاتب العربي</small></span></a>
+    <div class="footer-social" aria-label="روابط التواصل"><a routerLink="/contact" aria-label="تواصل">✉</a><a routerLink="/contact" aria-label="الموقع الاجتماعي">◎</a><a routerLink="/contact" aria-label="قناة التواصل">in</a></div>
+    <nav class="footer-links" aria-label="روابط تذييل الصفحة"><a routerLink="/">الرئيسية</a><a routerLink="/about">عن الكاتب</a><a routerLink="/books">الكتب</a><a routerLink="/chat">المحادثة الذكية</a><a routerLink="/contact">تواصل معنا</a></nav>
+    <small class="copyright">© 2026 منصة أدبية مستقلة</small>
+  </div></footer>
+
+  <app-chat-widget />
+  <div id="google_translate_element" class="google-translate-host" aria-hidden="true"></div>
+</div>

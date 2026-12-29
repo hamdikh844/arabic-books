@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import * as controller from '../controllers/author.controller.js';
+import { requireAuth } from '../middleware/auth.middleware.js';
+import { requireAdmin } from '../middleware/admin.middleware.js';
+import { body, validationResult } from 'express-validator';
+import { validate } from '../validators/index.js';
+const router = Router();
+router.get('/', controller.get);
+router.put('/', requireAuth, requireAdmin, [body('name').trim().isLength({ min: 2, max: 160 }), body('biography').optional().isString().isLength({ max: 20000 }), body('achievements').optional().isArray({ max: 100 }), body('socialLinks').optional().isArray({ max: 30 })], validate, controller.update);
+export default router;

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Abed Lahfidh — مساحة أدبية
 
 منصة عربية باتجاه RTL للتعريف بالكاتب عبد الحفيظ، استكشاف أعمال موثقة، وتجربة مساعد محادثة يعتمد على مصادر الكتب عند إعدادها. المشروع لا يفترض تفاصيل سيرة أو عناوين منشورات؛ تُعرض البيانات بعد التحقق منها فقط.
@@ -96,3 +97,6 @@ Retrieved source material is supplied as context; the model is instructed to ans
 - Contact submissions are validated and accepted by the API but are not persisted or emailed yet; configure a delivery provider before treating the form as a real contact channel.
 - Authentication, book CRUD, PDF processing, and chat history require MongoDB. AI/RAG generation also needs provider credentials; Atlas vector mode needs Atlas index setup.
 - Registration cannot self-select the administrator role.
+=======
+# arabic-books
+>>>>>>> 49726b5d54698874b7a0588029a32749f6ddaad5
